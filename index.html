@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0}</style>
+<title>DDF Funders Network</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600&display=swap">
+</head>
+<body>
+<style>
+/* Layout: centered title, controls row, then the network (left) beside an optional side panel (right); legend and readout below. */
+:root{
+  --bg:#fbfbfa; --fg:#1d1f24; --muted:#6b6f78; --line:#dcdde0; --panel:#f1f1ef;
+  --label:rgba(29,31,36,.95); --label-soft:rgba(29,31,36,.5); --ghost:#d6d7db;
+  --edge-ddf:rgba(29,31,36,.45); --edge-co:rgba(29,31,36,.09); --edge-gray:rgba(107,111,120,.75);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171b; --fg:#ececee; --muted:#9a9ea8; --line:#2d3037; --panel:#1e2126;
+  --label:rgba(255,255,255,.98); --label-soft:rgba(255,255,255,.58); --ghost:#41454e;
+  --edge-ddf:rgba(236,236,238,.5); --edge-co:rgba(190,194,204,.1); --edge-gray:rgba(150,154,164,.8); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15171b; --fg:#ececee; --muted:#9a9ea8; --line:#2d3037; --panel:#1e2126;
+  --label:rgba(255,255,255,.98); --label-soft:rgba(255,255,255,.58); --ghost:#41454e;
+  --edge-ddf:rgba(236,236,238,.5); --edge-co:rgba(190,194,204,.1); --edge-gray:rgba(150,154,164,.8); color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;
+  padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+header{text-align:center}
+h1{font-size:min(48.4px,10.5vw);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center}
+.controls label{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,button{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+button{cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--fg)}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+input[type=range]{width:180px;max-width:100%;accent-color:var(--fg)}
+#yearlbl{font-variant-numeric:tabular-nums;min-width:64px;font-size:13px}
+.main{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.stage{position:relative;flex:1 1 460px;min-width:0;overflow:hidden}
+svg{width:100%;height:auto;display:block;max-height:78vh;touch-action:pan-y}
+#bigyear{position:absolute;left:4px;top:0;font:300 50px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ghost);pointer-events:none;font-variant-numeric:tabular-nums}
+.pills{position:absolute;right:0;top:0;display:flex;gap:6px}
+.pills button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;font-size:12px;padding:3px 11px}
+.pills button:hover{color:var(--fg);border-color:var(--muted)}
+.pills button[aria-pressed="true"]{color:var(--fg);border-color:var(--fg)}
+.panel{flex:0 1 320px;min-width:260px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px;max-height:620px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phead h2,.panel h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.005em}
+.x{background:none;border:0;font-size:18px;line-height:1;color:var(--muted);padding:2px 6px}
+.back{background:none;border:0;padding:0;font-size:13px;color:var(--muted);text-align:left}
+.back:hover{color:var(--fg)}
+.meta{color:var(--muted);font-size:13px;margin:0}
+.sect{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 2px}
+.row:hover{background:var(--bg)}
+.row .l{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.row .l span.t{display:flex;flex-direction:column;min-width:0}
+.row small{color:var(--muted);font-size:12px}
+.row .n{color:var(--muted);font-size:12px;white-space:nowrap;padding-top:2px}
+#readout{min-height:22px;font-size:13px;color:var(--muted);text-align:center}
+#readout b{color:var(--fg);font-weight:500}
+.more{background:none;border:0;padding:0 2px;margin:0 6px;color:var(--fg);font-size:13px;cursor:pointer}
+.more u{text-underline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;margin-top:5px}
+.legend .dot{margin-top:0}
+.hollow{background:none;border:1.5px solid var(--muted)}
+ .pills button[hidden]{display:none}
+.wrow{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}
+.web{color:var(--fg);font-size:13px;text-underline-offset:2px}
+.pcount{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.pcount b{color:var(--fg);font-weight:700}
+.about{align-self:center;max-width:68ch;width:100%;font-size:12.5px;color:var(--muted)}
+.about summary{cursor:pointer;text-align:center;color:var(--muted);font-size:13px}
+.about ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+text{font-family:var(--font);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>DDF Funders Network</h1>
+    <p class="sub">Each dot represents a funder. Click a funder or a line for details. Scroll to zoom.</p>
+  </header>
+
+  <div class="controls">
+    <div class="ctl"><label for="prog">Program</label>
+      <select id="prog">
+        <option value="All">All programs</option>
+        <option>Arts</option><option>Environment</option><option>Medical Research</option><option>Child Well-being</option>
+      </select></div>
+    <div class="ctl"><label for="year">Year</label>
+      <button id="play" type="button" aria-label="Play timeline">&#9654; Play</button>
+      <input type="range" id="year" min="1999" max="2030" value="2024">
+      <span id="yearlbl">All years</span>
+      <button id="allyears" aria-pressed="true" type="button">All years</button></div>
+  </div>
+
+  <div class="main">
+    <div class="stage">
+      <svg id="net" viewBox="0 0 680 540" role="img" aria-label="Network of funders that co-fund programs with Doris Duke Foundation"></svg>
+      <div id="bigyear" hidden></div>
+      <div class="pills">
+        <button type="button" id="pf" aria-pressed="false"></button>
+        <button type="button" id="pp" aria-pressed="false"></button>
+        <button type="button" id="reset" hidden>Reset</button>
+      </div>
+    </div>
+    <aside class="panel" id="panel" hidden></aside>
+  </div>
+
+  <div id="readout"></div>
+  <div class="legend" id="legend"></div>
+
+  <details class="about">
+    <summary>About this data</summary>
+    <ul>
+      <li>Dot size is the funder's endowment. Color is the program where the funder has the most money in play.</li>
+      <li>Link width grows with the combined size of the programs two funders share. Links between funders without Doris Duke Foundation are fainter.</li>
+      <li>Sources report each program's total, not each funder's share, so link width reflects whole-program size. Programs with no published size draw as hairlines.</li>
+      <li>Humanity AI is placed under Arts and STEMM Opportunity Alliance under Medical Research. Both placements and the program years are my reading of public sources.</li>
+      <li>Endowments are mostly 2024 Form 990-PF market values. Mozilla's figure is reserves, Omidyar's is from 2022 and Burroughs Wellcome's from FY2023. Hollow dots have no endowment found.</li>
+    </ul>
+  </details>
+
+  <p class="about" style="text-align:center"><a href="how-claude-built-this.html" style="color:inherit">How Claude built this</a></p>
+</div>
+
+<script>
+(function(){
+var DDF='Doris Duke';
+var PCOL={'Arts':'#7F77DD','Environment':'#1D9E75','Medical Research':'#D85A30','Child Well-being':'#D4537E'};
+var PROGS=Object.keys(PCOL);
+var RAW=[
+['Humanity AI','Arts',500,2025,2030,'Ford,Lumina,Kapor,MacArthur,Mellon,Mozilla,Omidyar,Packard,Siegel'],
+['Artists Make Technology','Arts',11,2026,2028,'Mozilla,Hewlett,Ford,MacArthur,Omidyar'],
+['Technology infrastructure grants','Arts',4,2026,2030,'Ford'],
+['National Dance Project','Arts',51,1999,2026,'Mellon,Aliad Fund'],
+['MAP Fund','Arts',40,2008,2024,'Mellon,Jerome,Howard Gilman,Walder'],
+['Artist Relief','Arts',10,2020,2020,'Ford,Mellon,Joan Mitchell,Warhol'],
+['Coronavirus Dance Relief Fund','Arts',1,2020,2022,'NY Community Trust,Howard Gilman,Mertz Gilmore,Arnhold,Ford,Booth Ferris,Niarchos,Dodge,Robbins,GKV,Harkness'],
+['Tribal Nations Conservation Pledge','Environment',102.5,2023,2027,'Alaska Conservation,Christensen,Decolonizing Wealth,Moore,Grousemont,JM Kaplan,Packard,Resources Legacy,Re:wild,Walton,Water Foundation,Wilburforce,Hewlett,Wyss'],
+['Climate Resilience Fund','Environment',0.2,2017,2026,'MacArthur,Moore,Walton'],
+['COVID-19 Fund to Retain Clinical Scientists','Medical Research',11,2021,2021,'AHA,Burroughs Wellcome,Templeton,Rita Allen,Walder'],
+['Collective to Strengthen Pathways for Health Research','Medical Research',0.2,2025,2026,'ACS,AHA,Burroughs Wellcome,Dana,Donaghue,Prebys,Robertson,Komen'],
+['STEMM Opportunity Alliance','Medical Research',0.2,2022,2026,'Burroughs Wellcome,Sloan,Luce,Lyda Hill'],
+['OPT-In for Families','Child Well-being',33,2024,2027,'Duke Endowment,Aviv'],
+['Institutional Challenge Grant','Child Well-being',2.6,2020,2026,'Wm T. Grant,Spencer,Bezos,Casey'],
+['Think of Us (Audacious Project)','Child Well-being',47.5,2023,2028,'Casey,Hilton,Aviv']
+];
+var END={'Doris Duke':2.22,'Ford':17.5,'Hewlett':14.2,'Moore':11.5,'MacArthur':9.3,'Walton':8.6,'Packard':8.5,'Mellon':7.9,'Hilton':7.4,'Niarchos':12,'Duke Endowment':3.4,'Wyss':1.7,'Spencer':.665,'Siegel':.568,'Omidyar':.368,'Burroughs Wellcome':.792,'Bezos':.154,'Wilburforce':.153,'Mozilla':1.4};
+var ROWS=RAW.map(function(r){return{name:r[0],prog:r[1],size:r[2],y0:r[3],y1:r[4],f:[DDF].concat(r[5].split(','))}});
+var SITE={'Doris Duke':'www.dorisduke.org','Ford':'www.fordfoundation.org','Hewlett':'hewlett.org','Moore':'www.moore.org','MacArthur':'www.macfound.org','Walton':'www.waltonfamilyfoundation.org','Packard':'www.packard.org','Mellon':'www.mellon.org','Hilton':'www.hiltonfoundation.org','Niarchos':'www.snf.org','Duke Endowment':'www.dukeendowment.org','Wyss':'www.wyssfoundation.org','Spencer':'www.spencer.org','Siegel':'www.siegelendowment.org','Omidyar':'omidyar.com','Burroughs Wellcome':'www.bwfund.org','Bezos':'www.bezosfamilyfoundation.org','Wilburforce':'www.wilburforce.org','Mozilla':'foundation.mozilla.org','Lumina':'www.luminafoundation.org','Kapor':'www.kaporfoundation.org','Casey':'www.aecf.org','Aviv':'www.avivfoundation.org','Wm T. Grant':'wtgrantfoundation.org','Templeton':'www.templeton.org','Rita Allen':'www.ritaallenfoundation.org','Walder':'www.walderfoundation.org','AHA':'www.heart.org','ACS':'www.cancer.org','Dana':'www.dana.org','Prebys':'www.prebysfoundation.org','Komen':'www.komen.org','Sloan':'sloan.org','Luce':'www.hluce.org','Jerome':'www.jeromefdn.org','Howard Gilman':'www.hgf.org','Joan Mitchell':'www.joanmitchellfoundation.org','Warhol':'warholfoundation.org','NY Community Trust':'www.nycommunitytrust.org','Mertz Gilmore':'www.mertzgilmore.org','Alaska Conservation':'alaskaconservation.org','Christensen':'christensenfund.org','Decolonizing Wealth':'decolonizingwealth.com','JM Kaplan':'www.jmkfund.org','Resources Legacy':'www.resourceslegacyfund.org','Re:wild':'www.rewild.org','Water Foundation':'waterfdn.org'};
+var W=680,H=540,K=70;
+function nm(id){return id===DDF?'Doris Duke Foundation':id}
+
+/* nodes */
+var nodes=[],byId={};
+function addNode(id,type){if(byId[id])return byId[id];var n={id:id,type:type,x:0,y:0,fx:0,fy:0};byId[id]=n;nodes.push(n);return n}
+addNode(DDF,'f');
+ROWS.forEach(function(r){r.f.forEach(function(f){addNode(f,'f')})});
+PROGS.forEach(function(p){addNode('hub:'+p,'hub')});
+
+/* springs */
+var springs=[],seen={};
+function spring(a,b,s){var k=a<b?a+'|'+b:b+'|'+a;if(seen[k]){seen[k][2]=Math.max(seen[k][2],s);return}seen[k]=[a,b,s];springs.push(seen[k])}
+ROWS.forEach(function(r){
+  var hub='hub:'+r.prog;
+  r.f.forEach(function(f){
+    if(f===DDF)spring(hub,DDF,.03);else spring(hub,f,1);
+  });
+  for(var i=0;i<r.f.length;i++)for(var j=i+1;j<r.f.length;j++){
+    var a=r.f[i],b=r.f[j];spring(a,b,a===DDF||b===DDF?.015:.05);
+  }
+});
+
+/* layout: Fruchterman-Reingold with program hubs */
+(function(){
+  var s=7;function rnd(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}
+  nodes.forEach(function(n,i){
+    if(n.type==='hub'){var a=PROGS.indexOf(n.id.slice(4))/PROGS.length*Math.PI*2;n.x=Math.cos(a)*150;n.y=Math.sin(a)*150}
+    else{n.x=(rnd()-.5)*300;n.y=(rnd()-.5)*300}
+  });
+  byId[DDF].x=0;byId[DDF].y=0;
+  var N=nodes.length,IT=700;
+  for(var it=0;it<IT;it++){
+    var t=40*(1-it/IT)+1;
+    nodes.forEach(function(n){n.fx=0;n.fy=0});
+    for(var i=0;i<N;i++)for(var j=i+1;j<N;j++){
+      var a=nodes[i],b=nodes[j];
+      if(a.type!==b.type)continue;
+      var dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||.01;
+      var f=K*K/d*(a.type==='hub'?25:1);
+      a.fx+=dx/d*f;a.fy+=dy/d*f;b.fx-=dx/d*f;b.fy-=dy/d*f;
+    }
+    springs.forEach(function(e){
+      var a=byId[e[0]],b=byId[e[1]];
+      var dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||.01;
+      var f=d*d/K*e[2];
+      a.fx-=dx/d*f;a.fy-=dy/d*f;b.fx+=dx/d*f;b.fy+=dy/d*f;
+    });
+    nodes.forEach(function(n){
+      if(n.type==='hub'){var an=PROGS.indexOf(n.id.slice(4))/PROGS.length*Math.PI*2+.6;n.fx+=(Math.cos(an)*230-n.x)*8;n.fy+=(Math.sin(an)*230-n.y)*8}
+    });
+    nodes.forEach(function(n){
+      if(n.id===DDF)return;
+      var d=Math.sqrt(n.fx*n.fx+n.fy*n.fy)||.01,m=Math.min(d,t);
+      n.x+=n.fx/d*m;n.y+=n.fy/d*m;
+    });
+  }
+  var mx=1,my=1;
+  nodes.forEach(function(n){if(n.type==='f'){mx=Math.max(mx,Math.abs(n.x));my=Math.max(my,Math.abs(n.y))}});
+  var sc=Math.min((W/2-70)/mx,(H/2-34)/my);
+  nodes.forEach(function(n){n.x=W/2+n.x*sc;n.y=H/2+n.y*sc});
+})();
+
+/* svg */
+var NS='http://www.w3.org/2000/svg',svg=document.getElementById('net');
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+var vp=el('g',{}),gE=el('g',{},vp),gN=el('g',{},vp);
+var funders=nodes.filter(function(n){return n.type==='f'});
+var total={};ROWS.forEach(function(r){r.f.forEach(function(f){total[f]=(total[f]||0)+1})});
+
+/* zoom and pan */
+var Z={k:1,x:0,y:0,moved:false};
+function clampZ(){Z.x=Math.min(0,Math.max(W*(1-Z.k),Z.x));Z.y=Math.min(0,Math.max(H*(1-Z.k),Z.y))}
+function applyZ(){vp.setAttribute('transform','translate('+Z.x.toFixed(1)+' '+Z.y.toFixed(1)+') scale('+Z.k.toFixed(3)+')')}
+function svgPt(e){var r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,sx:W/r.width,sy:H/r.height}}
+svg.addEventListener('wheel',function(e){
+  e.preventDefault();
+  var p=svgPt(e),k2=Math.min(6,Math.max(1,Z.k*Math.exp(-e.deltaY*.0015)));
+  Z.x=p.x-(p.x-Z.x)*k2/Z.k;Z.y=p.y-(p.y-Z.y)*k2/Z.k;Z.k=k2;clampZ();applyZ();
+},{passive:false});
+var drag=null;
+svg.addEventListener('pointerdown',function(e){Z.moved=false;drag={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y}});
+window.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!Z.moved&&Math.abs(dx)+Math.abs(dy)<4)return;
+  Z.moved=true;var p=svgPt(e);
+  Z.x=drag.zx+dx*p.sx;Z.y=drag.zy+dy*p.sy;clampZ();applyZ();
+});
+window.addEventListener('pointerup',function(){drag=null;setTimeout(function(){Z.moved=false},0)});
+svg.addEventListener('dblclick',function(){Z.k=1;Z.x=0;Z.y=0;applyZ()});
+
+/* edges for every pair sharing a program */
+var pairs={};
+ROWS.forEach(function(r,ri){
+  for(var i=0;i<r.f.length;i++)for(var j=i+1;j<r.f.length;j++){
+    var a=r.f[i],b=r.f[j],k=a<b?a+'|'+b:b+'|'+a;
+    (pairs[k]=pairs[k]||{a:a,b:b,rows:[]}).rows.push(ri);
+  }
+});
+var edgeList=Object.keys(pairs).map(function(k){return pairs[k]});
+edgeList.sort(function(p,q){return (p.a===DDF||p.b===DDF)-(q.a===DDF||q.b===DDF)});
+edgeList.forEach(function(p){
+  var ddf=p.a===DDF||p.b===DDF;
+  p.ddf=ddf;
+  p.el=el('line',{x1:byId[p.a].x,y1:byId[p.a].y,x2:byId[p.b].x,y2:byId[p.b].y,'stroke-linecap':'round',stroke:ddf?'var(--edge-ddf)':'var(--edge-co)','pointer-events':'none'},gE);
+  p.hit=null;
+  if(ddf){
+    p.hit=el('line',{x1:byId[p.a].x,y1:byId[p.a].y,x2:byId[p.b].x,y2:byId[p.b].y,stroke:'transparent','stroke-width':10,style:'cursor:help'},gE);
+    p.hit.addEventListener('mouseenter',function(){edgeHover(p)});
+    p.hit.addEventListener('mouseleave',function(){hover(null)});
+  }
+});
+
+function radius(id){var e=END[id];return e==null?6:6+3.2*Math.sqrt(e)}
+funders.forEach(function(n){
+  n.r=radius(n.id);
+  n.bold=total[n.id]>=2;
+  n.g=el('g',{style:'cursor:pointer'},gN);
+  n.c=el('circle',{cx:n.x,cy:n.y,r:n.r,fill:'none','stroke-width':1.5},n.g);
+  var right=n.x<W/2+30;
+  n.t=el('text',{x:n.x+(right?n.r+4:-n.r-4),y:n.y+4,'text-anchor':right?'start':'end','font-size':n.id===DDF?13:11,'font-weight':n.bold?600:200,fill:n.bold?'var(--label)':'var(--label-soft)'},n.g);
+  n.t.textContent=nm(n.id);
+  n.major=n.id===DDF||(END[n.id]!=null&&END[n.id]>=5);
+  n.hit=el('circle',{cx:n.x,cy:n.y,r:Math.max(n.r+4,15),fill:'transparent'},n.g);
+  n.g.addEventListener('mouseenter',function(){hover(n)});
+  n.g.addEventListener('mouseleave',function(){hover(null,true)});
+  n.g.addEventListener('click',function(){if(Z.moved)return;hover(n);showFunder(n.id,null)});
+});
+
+/* state */
+var state={prog:'All',year:null};
+var active=[],cur=null;
+function isActive(r){
+  if(state.prog!=='All'&&r.prog!==state.prog)return false;
+  if(state.year!=null&&!(r.y0<=state.year&&state.year<=r.y1))return false;
+  return true;
+}
+function render(){
+  active=ROWS.map(isActive);
+  funders.forEach(function(n){
+    var tot={},any=false;
+    ROWS.forEach(function(r,i){
+      if(active[i]&&r.f.indexOf(n.id)>=0){any=true;tot[r.prog]=(tot[r.prog]||0)+Math.max(r.size,.2)}
+    });
+    n.vis=any;n.progs=tot;
+    if(n.id===DDF){n.vis=true}
+    var best=null;for(var p in tot)if(best==null||tot[p]>tot[best])best=p;
+    n.dom=best;
+    n.g.style.display=n.vis?'':'none';
+    var col=n.id===DDF?'var(--fg)':(best?PCOL[best]:'var(--muted)');
+    var hollow=END[n.id]==null;
+    n.c.setAttribute('stroke',col);
+    n.c.setAttribute('fill',hollow?'none':col);
+    n.c.setAttribute('fill-opacity',n.id===DDF?1:.85);
+    n.t.setAttribute('opacity',n.major?1:0);
+  });
+  edgeList.forEach(function(p){
+    var sum=0;p.rows.forEach(function(i){if(active[i])sum+=ROWS[i].size});
+    var on=false;p.rows.forEach(function(i){if(active[i])on=true});
+    p.on=on;
+    p.el.style.display=on?'':'none';if(p.hit)p.hit.style.display=on?'':'none';
+    if(on)p.el.setAttribute('stroke-width',(.5+1.2*Math.log10(1+sum)).toFixed(2));
+  });
+  if(hl&&hl.t==='program'&&!active[hl.i])hl=null;
+  if(hl&&hl.t==='funder'&&!byId[hl.id].vis)hl=null;
+  hover(cur&&cur.vis?cur:null);
+  refreshPanel();
+}
+
+/* readout */
+var ro=document.getElementById('readout');
+var HINT='Hover a funder or a line to see how it connects.';
+function edgeHover(p){
+  hover(null,true);
+  p.el.style.opacity=1;
+  var names=[];p.rows.forEach(function(i){if(active[i])names.push(ROWS[i].name)});
+  ro.innerHTML='';
+  var b=document.createElement('b');b.textContent=nm(p.a)+' + '+nm(p.b);ro.appendChild(b);
+  ro.appendChild(document.createTextNode(' · co-fund '+names.join(', ')));
+}
+var hl=null; /* {t:'funder',id} or {t:'program',i}: what the side panel is showing */
+var resetBtn=document.getElementById('reset');
+function paint(){
+  var n=cur,members=null;
+  if(hl&&hl.t==='program'){members={};ROWS[hl.i].f.forEach(function(f){members[f]=1})}
+  funders.forEach(function(m){
+    var focus=n===m||(hl&&hl.t==='funder'&&hl.id===m.id);
+    var inProg=members&&members[m.id];
+    m.t.setAttribute('opacity',(m.major||focus||inProg)?1:0);
+    m.t.setAttribute('font-weight',m.bold?600:(focus?400:200));
+    m.t.setAttribute('fill',(m.bold||focus)?'var(--label)':'var(--label-soft)');
+    m.g.style.opacity=(members&&!members[m.id])?.3:1;
+  });
+  edgeList.forEach(function(p){
+    if(!p.on)return;
+    var o=1,stroke='';
+    if(n){o=(p.a===n.id||p.b===n.id)?.55:.1}
+    else if(hl&&hl.t==='funder'){o=(p.a===hl.id||p.b===hl.id)?.55:.1}
+    else if(hl&&hl.t==='program'){
+      var inP=p.rows.indexOf(hl.i)>=0;
+      o=inP?1:.07;if(inP&&!p.ddf)stroke='var(--edge-gray)';
+    }
+    p.el.style.opacity=o;p.el.style.stroke=stroke;
+  });
+  resetBtn.hidden=!hl;
+}
+function hover(n,keep){
+  cur=n;paint();
+  if(!n){if(!keep)ro.textContent=HINT;return}
+  var e=END[n.id],es=e==null?'endowment not found':'$'+(e>=1?e.toFixed(1):e.toFixed(2))+'B endowment';
+  var names=[];ROWS.forEach(function(r,i){if(active[i]&&r.f.indexOf(n.id)>=0)names.push(r.name)});
+  ro.innerHTML='';
+  var b=document.createElement('b');b.textContent=nm(n.id);ro.appendChild(b);
+  var more=document.createElement('button');more.type='button';more.className='more';
+  var u=document.createElement('u');u.textContent='Click for more info';
+  more.appendChild(u);more.appendChild(document.createTextNode(' >'));
+  more.addEventListener('click',function(){showFunder(n.id,null)});
+  ro.appendChild(more);
+  ro.appendChild(document.createTextNode('\u00b7 '+es+' \u00b7 '+(n.id===DDF?names.length+' pooled programs':names.join(', '))));
+}
+
+/* side panel */
+var pn=document.getElementById('panel'),pf=document.getElementById('pf'),pp=document.getElementById('pp');
+var panel={open:false,mode:'funders',item:null,back:null};
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function fmtSize(r){return r.size<=0.2?'size not published':'$'+r.size+'M'}
+function fmtYears(r){return r.y0===r.y1?String(r.y0):r.y0+'–'+r.y1}
+function activeFunders(){return funders.filter(function(n){return n.vis&&n.id!==DDF})}
+function activeRowsOf(id){var out=[];ROWS.forEach(function(r,i){if(active[i]&&r.f.indexOf(id)>=0)out.push(i)});return out}
+function showList(kind){panel={open:true,mode:kind,item:null,back:null};hl=null;renderPanel();paint()}
+function showFunder(id,back){panel={open:true,mode:'funder',item:id,back:back||{label:'Back to funders list',fn:function(){showList('funders')}}};hl={t:'funder',id:id};renderPanel();paint()}
+function showProgram(i,back){panel={open:true,mode:'program',item:i,back:back||{label:'Back to programs list',fn:function(){showList('programs')}}};hl={t:'program',i:i};renderPanel();paint()}
+function closePanel(){panel.open=false;hl=null;renderPanel();paint()}
+function refreshPanel(){
+  if(!panel.open){updatePills();return}
+  if(panel.mode==='funder'&&!byId[panel.item].vis)panel.mode='funders';
+  if(panel.mode==='program'&&!active[panel.item])panel.mode='programs';
+  renderPanel();
+}
+function updatePills(){
+  var nf=activeFunders().length,np=active.filter(Boolean).length;
+  pf.textContent=nf+(nf===1?' funder':' funders');
+  pp.textContent=np+(np===1?' program':' programs');
+  pf.setAttribute('aria-pressed',panel.open&&panel.mode==='funders'?'true':'false');
+  pp.setAttribute('aria-pressed',panel.open&&panel.mode==='programs'?'true':'false');
+}
+function dotFor(prog){var d=h('i','dot');d.style.background=PCOL[prog];return d}
+function row(left,sub,right,fn,dot){
+  var b=h('button','row');b.type='button';
+  var l=h('span','l');if(dot)l.appendChild(dot);
+  var t=h('span','t');t.appendChild(h('span',null,left));if(sub)t.appendChild(h('small',null,sub));
+  l.appendChild(t);b.appendChild(l);if(right)b.appendChild(h('span','n',right));
+  b.addEventListener('click',fn);return b;
+}
+function renderPanel(){
+  updatePills();
+  pn.hidden=!panel.open;
+  if(!panel.open)return;
+  pn.innerHTML='';
+  var close=h('button','x','×');close.type='button';close.setAttribute('aria-label','Close panel');close.addEventListener('click',closePanel);
+  if(panel.mode==='funders'){
+    var head=h('div','phead');head.appendChild(h('h2',null,'Funders'));head.appendChild(close);pn.appendChild(head);
+    var list=activeFunders().map(function(n){return{n:n,c:activeRowsOf(n.id).length}});
+    list.sort(function(a,b){return b.c-a.c||a.n.id.localeCompare(b.n.id)});
+    list.forEach(function(x){
+      pn.appendChild(row(x.n.id,null,x.c+(x.c===1?' program':' programs'),function(){showFunder(x.n.id,null);hover(x.n)},dotFor(x.n.dom||'Arts')));
+    });
+  }else if(panel.mode==='programs'){
+    var head2=h('div','phead');head2.appendChild(h('h2',null,'Programs'));head2.appendChild(close);pn.appendChild(head2);
+    var pl=[];ROWS.forEach(function(r,i){if(active[i])pl.push({i:i,c:r.f.length-1})});
+    pl.sort(function(a,b){return b.c-a.c||ROWS[a.i].name.localeCompare(ROWS[b.i].name)});
+    pl.forEach(function(x){
+      var r=ROWS[x.i];
+      pn.appendChild(row(r.name,r.prog+' · '+fmtYears(r),x.c+(x.c===1?' funder':' funders'),function(){showProgram(x.i,null)},dotFor(r.prog)));
+    });
+  }else{
+    var bk=panel.back,top=h('div','phead');
+    var back=h('button','back','‹ '+bk.label);back.type='button';back.addEventListener('click',bk.fn);
+    top.appendChild(back);top.appendChild(close);pn.appendChild(top);
+    if(panel.mode==='funder'){
+      var id=panel.item,e=END[id];
+      pn.appendChild(h('h2',null,nm(id)));
+      var mrow=h('p','meta wrow');
+      mrow.appendChild(h('span',null,e==null?'Endowment not found':'$'+(e>=1?e.toFixed(1):e.toFixed(2))+'B endowment'));
+      if(SITE[id]){var wa=h('a','web','Website \u2197');wa.href='https://'+SITE[id];wa.target='_blank';wa.rel='noopener noreferrer';mrow.appendChild(wa)}
+      pn.appendChild(mrow);
+      var rows=activeRowsOf(id);
+      var pc=h('p','pcount');pc.appendChild(h('b',null,String(rows.length)));
+      pc.appendChild(document.createTextNode(id===DDF?(rows.length===1?' pooled program':' pooled programs'):(rows.length===1?' program with DDF':' programs with DDF')));
+      pn.appendChild(pc);
+      rows.forEach(function(i){
+        var r=ROWS[i];
+        pn.appendChild(row(r.name,r.prog+' · '+fmtYears(r)+' · '+fmtSize(r),'\u203a',function(){
+          showProgram(i,{label:'Back to '+nm(id),fn:function(){showFunder(id,bk)}});
+        },dotFor(r.prog)));
+      });
+    }else{
+      var ri=panel.item,r2=ROWS[ri];
+      pn.appendChild(h('h2',null,r2.name));
+      pn.appendChild(h('p','meta',r2.prog+' · '+fmtYears(r2)+' · '+fmtSize(r2)));
+      pn.appendChild(h('p','sect','Funders ('+r2.f.length+')'));
+      var fl=r2.f.slice().sort(function(a,b){return a===DDF?-1:b===DDF?1:a.localeCompare(b)});
+      var self=panel.back;
+      fl.forEach(function(f){
+        pn.appendChild(row(nm(f),null,(END[f]==null?'':'$'+(END[f]>=1?END[f].toFixed(1):END[f].toFixed(2))+'B ')+'\u203a',function(){
+          showFunder(f,{label:'Back to '+r2.name,fn:function(){showProgram(ri,self)}});
+        }));
+      });
+    }
+  }
+}
+pf.addEventListener('click',function(){if(panel.open&&panel.mode==='funders')closePanel();else showList('funders')});
+resetBtn.addEventListener('click',function(){hl=null;cur=null;ro.textContent=HINT;paint()});
+pp.addEventListener('click',function(){if(panel.open&&panel.mode==='programs')closePanel();else showList('programs')});
+
+/* controls and timeline */
+var prog=document.getElementById('prog'),yr=document.getElementById('year'),yl=document.getElementById('yearlbl'),ay=document.getElementById('allyears');
+var playBtn=document.getElementById('play'),big=document.getElementById('bigyear'),timer=null;
+function syncYear(){
+  yl.textContent=state.year==null?'All years':String(state.year);
+  ay.setAttribute('aria-pressed',state.year==null?'true':'false');
+  big.textContent=state.year==null?'':String(state.year);
+  big.hidden=!timer;
+}
+function setPlaying(on){
+  if(timer){clearInterval(timer);timer=null}
+  if(on){
+    if(state.year==null||state.year>=+yr.max)state.year=+yr.min;
+    yr.value=state.year;
+    timer=setInterval(function(){
+      if(state.year>=+yr.max){setPlaying(false);return}
+      state.year++;yr.value=state.year;syncYear();render();
+    },800);
+  }
+  playBtn.innerHTML=on?'&#10074;&#10074; Pause':'&#9654; Play';
+  playBtn.setAttribute('aria-label',on?'Pause timeline':'Play timeline');
+  syncYear();render();
+}
+playBtn.addEventListener('click',function(){setPlaying(!timer)});
+prog.addEventListener('change',function(){state.prog=prog.value;render();if(state.prog!=='All')showList('programs')});
+yr.addEventListener('input',function(){if(timer){clearInterval(timer);timer=null;playBtn.innerHTML='&#9654; Play'}state.year=+yr.value;syncYear();render()});
+ay.addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;playBtn.innerHTML='&#9654; Play'}state.year=null;syncYear();render()});
+
+/* legend */
+var lg=document.getElementById('legend');
+PROGS.forEach(function(p){
+  var s=document.createElement('span'),d=document.createElement('i');
+  d.className='dot';d.style.background=PCOL[p];s.appendChild(d);s.appendChild(document.createTextNode(p));lg.appendChild(s);
+});
+(function(){var s=document.createElement('span'),d=document.createElement('i');d.className='dot hollow';s.appendChild(d);s.appendChild(document.createTextNode('Endowment not found'));lg.appendChild(s)})();
+
+ro.textContent=HINT;
+syncYear();render();
+})();
+</script>
+
+</body>
+</html>
